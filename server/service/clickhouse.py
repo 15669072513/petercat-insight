@@ -6,7 +6,7 @@ import os
 
 # 全局缓存变量
 _global_cache: Dict[str, Dict[str, Any]] = {}
-_global_cache_expiry = 30 * 60  # 30分钟（秒）
+_global_cache_expiry = 7 * 24 * 60 * 60  # 7天（秒）
 
 class ClickHouseClient:
     def __init__(self, host='localhost', port=8123, username=None, password=None, database='default'):
