@@ -418,3 +418,26 @@ def github_api_adaptor(url: str):
             "ok": False,
             "message": str(e)
         }
+
+
+@router.get("/dingtalk/sendMuse")
+def send_dingtalk_muse(name: str):
+    try:
+        webhook = "https://oapi.dingtalk.com/robot/send?access_token=b01aba0130c9bf61693dc782c68a72da3c6d9c7a2ee5784c79b87789682d3581"
+        payload = {
+            "msgtype": "text",
+            "text": {
+                "content": f"十万火急,{name} 获取star历史数据失败"
+            }
+        }
+        resp = requests.post(webhook, json=payload, timeout=10)
+        return {
+            "success": resp.ok,
+            "status_code": resp.status_code,
+            "data": resp.json() if resp.ok else resp.text
+        }
+    except Exception as e:
+        return {
+            "success": False,
+            "message": str(e)
+        }
