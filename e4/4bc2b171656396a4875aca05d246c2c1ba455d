@@ -1,0 +1,22 @@
+server/router.py
+  s_9e39136b578b46::t_1944f507627fe5 59-61
+  s_9e39136b578b46::t_1c1eb6c87bd2b6 15,18-29,32-34
+.gitignore
+  s_9e39136b578b46::t_b340cca7f8160f 40-42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "e44bc2b171656396a4875aca05d246c2c1ba455d",
+  "prompts": {},
+  "sessions": {
+    "s_9e39136b578b46": {
+      "agent_id": {
+        "tool": "codefuse",
+        "id": "c3c327c4-c31e-42ae-a03d-57b5dd68140f",
+        "model": "DeepSeek-V4.1-Flash-1017"
+      },
+      "human_author": "15669072513 <lhq01844380@antgroup.com>"
+    }
+  }
+}
