@@ -6,6 +6,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER_DIR="$ROOT_DIR/server"
 PID_FILE="$SERVER_DIR/.server.pid"
+LOG_FILE="$SERVER_DIR/server.log"
 
 # venv 里的解释器名随创建时的版本而变（python3.12 / python3.9 …），逐个探测
 PYTHON=""
@@ -21,8 +22,10 @@ is_running() {
     local pid
     pid="$(cat "$PID_FILE" 2>/dev/null || true)"
     [ -n "$pid" ] || return 1
+    # 检查进程是否存在
     kill -0 "$pid" 2>/dev/null || return 1
     # 校验 cmdline，避免 PID 被系统复用后误杀无关进程
+    # 注意：后台运行时 ps 输出可能略有不同，这里保留原有逻辑
     ps -p "$pid" -o command= 2>/dev/null | grep -q "main.py" || return 1
 }
 
@@ -68,9 +71,28 @@ start() {
 
     # main.py 用 from router import router，必须在 server/ 目录下运行
     cd "$SERVER_DIR"
-    # exec 之后 PID 不变，pidfile 记录的就是服务进程本身
-    echo $$ > "$PID_FILE"
-    exec "$PYTHON" main.py
+
+    echo "正在后台启动服务..."
+    echo "日志文件: $LOG_FILE"
+
+    # 使用 nohup 和 & 将进程放入后台
+    # 将标准输出和错误输出都重定向到 LOG_FILE
+    # $! 获取最后一个后台进程的 PID
+    nohup "$PYTHON" main.py > "$LOG_FILE" 2>&1 &
+
+    local new_pid=$!
+    echo "$new_pid" > "$PID_FILE"
+
+    # 等待一小会儿确认进程没有立即崩溃
+    sleep 1
+    if kill -0 "$new_pid" 2>/dev/null; then
+        echo "服务已启动，PID: $new_pid"
+        echo "可以使用 'tail -f $LOG_FILE' 查看实时日志"
+    else
+        echo "服务启动失败，请检查日志: $LOG_FILE" >&2
+        rm -f "$PID_FILE"
+        exit 1
+    fi
 }
 
 case "${1:-start}" in
