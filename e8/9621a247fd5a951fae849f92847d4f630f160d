@@ -1,0 +1,14 @@
+start.sh
+  h_31819e28c24c5f 9,25,28,74-95,113
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "e89621a247fd5a951fae849f92847d4f630f160d",
+  "prompts": {},
+  "humans": {
+    "h_31819e28c24c5f": {
+      "author": "15669072513 <lhq01844380@antgroup.com>"
+    }
+  }
+}
