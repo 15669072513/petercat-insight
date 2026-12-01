@@ -1,0 +1,25 @@
+start.sh
+  s_9e39136b578b46::t_fdf22358d7a56f 10-17
+  s_9e39136b578b46::t_e878a8d85d9355 62-63
+  s_9e39136b578b46::t_30691ebc5655c9 18
+server/setup_python.sh
+  s_9e39136b578b46::t_29e1e70e621439 1-35
+server/requirements.txt
+  s_9e39136b578b46::t_f5a85966fa2f54 1-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "31e0b7fd924c827038299c2ca14d8ec86dc7f413",
+  "prompts": {},
+  "sessions": {
+    "s_9e39136b578b46": {
+      "agent_id": {
+        "tool": "codefuse",
+        "id": "c3c327c4-c31e-42ae-a03d-57b5dd68140f",
+        "model": "codefuse_flash"
+      },
+      "human_author": "15669072513 <lhq01844380@antgroup.com>"
+    }
+  }
+}
