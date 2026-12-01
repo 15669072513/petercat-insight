@@ -12,7 +12,26 @@ from service.issue import get_issue_data, get_issue_resolution_duration
 from service.overview import get_overview
 from service.pr import get_code_frequency, get_pr_data
 
-GITHUB_TOKEN = ""
+PARAM_FILE = "/home/peter_insight_param.txt"
+
+
+def _load_params(path=PARAM_FILE):
+    params = {}
+    if not os.path.exists(path):
+        return params
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, _, value = line.partition("=")
+            params[key.strip()] = value.strip()
+    return params
+
+
+_params = _load_params()
+
+GITHUB_TOKEN = _params.get("GITHUB_TOKEN", "")
 # 加载 .env 文件（指定路径）
 env_path = os.path.join(os.path.dirname(__file__), ".env")
 print(f"[ENV] .env 文件路径: {env_path}")
@@ -37,9 +56,9 @@ github_api_cache = {}
 ck_client = ClickHouseClient(
     host='clickhouse.open-digger.cn',
     port=int(os.getenv('CLICKHOUSE_PORT', 8123)),
-    username='antgroup',
-    password='G7f$K9@qL1x!',
-    database='opensource'
+    username=_params.get("CLICKHOUSE_USERNAME", ""),
+    password=_params.get("CLICKHOUSE_PASSWORD", ""),
+    database=_params.get("CLICKHOUSE_DATABASE", "")
 )
 
 
@@ -420,17 +439,40 @@ def github_api_adaptor(url: str):
         }
 
 
+# 钉钉告警速率限制：{name: last_send_timestamp}
+# 1小时 = 3600 秒
+DINGTALK_RATE_LIMIT_SECONDS = 3600
+dingtalk_last_send = {}
+
+
 @router.get("/dingtalk/sendMuse")
 def send_dingtalk_muse(name: str):
     try:
+        # 速率限制：同一个 name 一小时内只能发一条
+        current_time = time.time()
+        if name in dingtalk_last_send:
+            elapsed = current_time - dingtalk_last_send[name]
+            if elapsed < DINGTALK_RATE_LIMIT_SECONDS:
+                remaining = int(DINGTALK_RATE_LIMIT_SECONDS - elapsed)
+                return {
+                    "success": False,
+                    "message": f"速率限制：{name} 一小时内只能发送一条，请 {remaining} 秒后重试"
+                }
+
         webhook = "https://oapi.dingtalk.com/robot/send?access_token=b01aba0130c9bf61693dc782c68a72da3c6d9c7a2ee5784c79b87789682d3581"
         payload = {
             "msgtype": "text",
             "text": {
-                "content": f"十万火急,{name} 获取star历史数据失败"
+                "content": f"警告,{name} 模块获取数据失败"
+            },
+            "at": {
+                "atMobiles": ["15616037864"],
+                "isAtAll": False
             }
         }
         resp = requests.post(webhook, json=payload, timeout=10)
+        if resp.ok:
+            dingtalk_last_send[name] = current_time
         return {
             "success": resp.ok,
             "status_code": resp.status_code,

@@ -34,6 +34,12 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 
+# secrets
+/server/githubtoken.txt
+
+# runtime
+/server/.server.pid
+
 # vercel
 .vercel
 
