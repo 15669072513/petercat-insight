@@ -5,8 +5,16 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER_DIR="$ROOT_DIR/server"
-PYTHON="$SERVER_DIR/venv/bin/python3.12"
 PID_FILE="$SERVER_DIR/.server.pid"
+
+# venv 里的解释器名随创建时的版本而变（python3.12 / python3.9 …），逐个探测
+PYTHON=""
+for cand in "$SERVER_DIR"/venv/bin/python3* "$SERVER_DIR"/venv/bin/python; do
+    if [ -x "$cand" ]; then
+        PYTHON="$cand"
+        break
+    fi
+done
 
 is_running() {
     [ -f "$PID_FILE" ] || return 1
@@ -51,8 +59,8 @@ start() {
         exit 1
     fi
 
-    if [ ! -x "$PYTHON" ]; then
-        echo "未找到 venv 解释器: $PYTHON" >&2
+    if [ -z "$PYTHON" ] || [ ! -x "$PYTHON" ]; then
+        echo "未找到可用的 venv 解释器: $SERVER_DIR/venv/bin/python*" >&2
         echo "请先初始化环境:" >&2
         echo "  cd \"$SERVER_DIR\" && ./setup_python.sh" >&2
         exit 1
