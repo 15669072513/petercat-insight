@@ -1,0 +1,22 @@
+server/router.py
+  s_49b42d190f8642::t_04aa9c4174393f 9-12,14-21,23-24,26-36,41-43,45,48-58
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9705543e084d3e9ed57f5a77c528536f3093fcfa",
+  "prompts": {},
+  "sessions": {
+    "s_49b42d190f8642": {
+      "agent_id": {
+        "tool": "codefuse",
+        "id": "b7fb06bc-e412-430b-a7e6-2a2871f9e7e4",
+        "model": "GLM-5.3"
+      },
+      "human_author": "15669072513 <lhq01844380@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_04aa9c4174393f": 9
+  }
+}
