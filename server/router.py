@@ -253,11 +253,15 @@ def get_clomonitor_lint(gitUrl: str):
         print(f"执行git clone命令: {' '.join(git_cmd)}")
 
         # 执行git clone
+        # cwd 显式指定：git 默认继承服务进程的启动目录，
+        # 启动目录被删（如重新部署代码）后会导致
+        # "fatal: Unable to read current working directory"
         git_result = subprocess.run(
             git_cmd,
             capture_output=True,
             text=True,
-            timeout=GIT_TIMEOUT
+            timeout=GIT_TIMEOUT,
+            cwd=CLONE_BASE_DIR
         )
 
         if git_result.returncode != 0:
@@ -307,12 +311,13 @@ def get_clomonitor_lint(gitUrl: str):
             "--format", "json"
         ]
         print(f"执行clomonitor命令: {' '.join(linter_cmd)}")
-        # 执行clomonitor命令
+        # 执行clomonitor命令（同 git：不依赖服务进程的启动目录）
         linter_result = subprocess.run(
             linter_cmd,
             capture_output=True,
             text=True,
-            timeout=LINTER_TIMEOUT
+            timeout=LINTER_TIMEOUT,
+            cwd=CLONE_BASE_DIR
         )
 
         # 检查结果
