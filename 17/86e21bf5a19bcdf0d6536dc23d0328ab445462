@@ -1,0 +1,19 @@
+server/setup_python.sh
+  s_9e39136b578b46::t_68a8e8560ec059 2,8-13,15-17,24-27,31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1786e21bf5a19bcdf0d6536dc23d0328ab445462",
+  "prompts": {},
+  "sessions": {
+    "s_9e39136b578b46": {
+      "agent_id": {
+        "tool": "codefuse",
+        "id": "c3c327c4-c31e-42ae-a03d-57b5dd68140f",
+        "model": "DeepSeek-V4.1-Flash-1017"
+      },
+      "human_author": "15669072513 <lhq01844380@antgroup.com>"
+    }
+  }
+}
