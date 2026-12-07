@@ -5,39 +5,57 @@ import time
 import requests
 from dotenv import load_dotenv
 from fastapi import APIRouter
-from service.activity import get_active_dates_and_times, get_activity_data
-from service.clickhouse import ClickHouseClient
-from service.contributor import get_contributor_data
-from service.issue import get_issue_data, get_issue_resolution_duration
-from service.overview import get_overview
-from service.pr import get_code_frequency, get_pr_data
 
-PARAM_FILE = "/home/peter_insight_param.txt"
+# --- 环境变量初始化：必须放在 service.* 导入之前 ---
+# service/overview.py 在 import 时就读 os.getenv("GITHUB_TOKEN")，
+# clomonitor-linter 子进程也从环境变量取 GITHUB_TOKEN，
+# 参数文件里的键值必须先导出到 os.environ 才能被它们看到。
+
+# 依次尝试：服务器部署路径 → 仓库根目录（本机开发用）
+PARAM_FILE_CANDIDATES = [
+    "/home/peter_insight_param.txt",
+    os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        "peter_insight_param.txt",
+    ),
+]
 
 
-def _load_params(path=PARAM_FILE):
+def _load_params(paths=PARAM_FILE_CANDIDATES):
     params = {}
-    if not os.path.exists(path):
-        return params
-    with open(path, encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if not line or line.startswith("#") or "=" not in line:
-                continue
-            key, _, value = line.partition("=")
-            params[key.strip()] = value.strip()
+    for path in paths:
+        if not path or not os.path.exists(path):
+            continue
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                key, _, value = line.partition("=")
+                params[key.strip()] = value.strip()
+        break
     return params
 
 
 _params = _load_params()
+# setdefault：显式 export 的环境变量优先，参数文件不覆盖它
+for _k, _v in _params.items():
+    os.environ.setdefault(_k, _v)
 
-GITHUB_TOKEN = _params.get("GITHUB_TOKEN", "")
-# 加载 .env 文件（指定路径）
+# .env 存在则补充加载；load_dotenv 默认不覆盖已存在的环境变量
 env_path = os.path.join(os.path.dirname(__file__), ".env")
-print(f"[ENV] .env 文件路径: {env_path}")
-print(f"[ENV] .env 文件是否存在: {os.path.exists(env_path)}")
 load_dotenv(env_path)
-print(f"[ENV] GITHUB_TOKEN = {os.getenv('GITHUB_TOKEN', '未找到')},const token:{GITHUB_TOKEN}")
+print(f"[ENV] .env 路径: {env_path} (存在: {os.path.exists(env_path)})")
+
+from service.activity import get_active_dates_and_times, get_activity_data  # noqa: E402
+from service.clickhouse import ClickHouseClient  # noqa: E402
+from service.contributor import get_contributor_data  # noqa: E402
+from service.issue import get_issue_data, get_issue_resolution_duration  # noqa: E402
+from service.overview import get_overview  # noqa: E402
+from service.pr import get_code_frequency, get_pr_data  # noqa: E402
+
+GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "")
+print(f"[ENV] GITHUB_TOKEN: {'已配置' if GITHUB_TOKEN else '未配置'}")
 
 # ref: https://open-digger.cn/en/docs/user_docs/metrics/metrics_usage_guide
 router = APIRouter(
