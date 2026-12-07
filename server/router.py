@@ -184,7 +184,8 @@ def getData(sql: str,reqType: str):
 def get_clomonitor_lint(gitUrl: str):
     try:
         # 配置参数
-        LINTER_EXECUTABLE = "/root/clomonitor/clomonitor-linter-nightly-musl"
+        # LINTER_EXECUTABLE = "/root/clomonitor/clomonitor-linter-nightly-musl"
+        LINTER_EXECUTABLE = "clomonitor-linter"
         GIT_TOKEN = GITHUB_TOKEN
         if not GIT_TOKEN:
             return {
