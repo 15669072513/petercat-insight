@@ -1,0 +1,27 @@
+server/router.py
+  s_49b42d190f8642::t_adee67c1ffbcf6 256-258,263-264
+  s_49b42d190f8642::t_725ea2de4d0dfc 314,319-320
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4b6ba14c399eb54ceae35491a2b01bbe6f1855d4",
+  "prompts": {},
+  "sessions": {
+    "s_49b42d190f8642": {
+      "agent_id": {
+        "tool": "codefuse",
+        "id": "b7fb06bc-e412-430b-a7e6-2a2871f9e7e4",
+        "model": "GLM-5.3"
+      },
+      "human_author": "15669072513 <lhq01844380@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_1f23663fdb566d": 10,
+    "t_33acc69567496d": 10,
+    "t_725ea2de4d0dfc": 11,
+    "t_adee67c1ffbcf6": 11,
+    "t_c3077bfe32cc57": 10
+  }
+}
